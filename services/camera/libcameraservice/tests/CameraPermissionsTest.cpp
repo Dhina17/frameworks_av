@@ -179,6 +179,10 @@ public:
         return mCameraServiceProxy->isCameraDisabled(userId, ret);
     }
 
+    virtual binder::Status isFrontCameraBlocked(int uid, bool *ret) override {
+        return mCameraServiceProxy->isFrontCameraBlocked(uid, ret);
+    }
+
     virtual binder::Status notifyWatchdog(int pid, bool isNative) override {
         return mCameraServiceProxy->notifyWatchdog(pid, isNative);
     }

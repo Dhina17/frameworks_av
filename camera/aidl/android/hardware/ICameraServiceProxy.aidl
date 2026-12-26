@@ -67,6 +67,11 @@ interface ICameraServiceProxy
     boolean isCameraDisabled(int userId);
 
     /**
+     * Checks if the user has blocked the front camera for the given app UID.
+     */
+    boolean isFrontCameraBlocked(int uid);
+
+    /**
      * Notify a cameraserver watchdog.
      */
     oneway void notifyWatchdog(int /* pid_t */ pid, boolean isNative);

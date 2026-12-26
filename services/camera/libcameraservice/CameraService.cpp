@@ -1989,6 +1989,25 @@ Status CameraService::validateConnectLocked(const std::string& cameraId,
     return Status::ok();
 }
 
+bool CameraService::isBuiltInFrontCamera(const std::string& cameraId) const {
+    auto [deviceId, _] = mVirtualDeviceCameraIdMapper.getDeviceIdAndMappedCameraIdPair(cameraId);
+    if (deviceId != kDefaultDeviceId) {
+        return false;
+    }
+
+    // CameraInfo.facing can't be used here, it's CAMERA_FACING_FRONT for external cameras too
+    CameraMetadata cameraInfo;
+    status_t res = mCameraProviderManager->getCameraCharacteristics(
+            cameraId, false, &cameraInfo, CameraCompatibilityInfo());
+    if (res != OK) {
+        ALOGE("%s: Not able to get camera characteristics for camera id %s", __FUNCTION__,
+                cameraId.c_str());
+        return true;
+    }
+    camera_metadata_entry facing = cameraInfo.find(ANDROID_LENS_FACING);
+    return facing.count == 0 || facing.data.u8[0] == ANDROID_LENS_FACING_FRONT;
+}
+
 Status CameraService::validateClientPermissionsLocked(
         const std::string& cameraId, const AttributionSourceState& clientAttribution,
         bool sharedMode) const {
@@ -2092,6 +2111,14 @@ Status CameraService::validateClientPermissionsLocked(
                     User without camera headless system user permission",
                     clientName.c_str(), callingPid, clientUid, cameraId.c_str());
         }
+    }
+
+    if (isBuiltInFrontCamera(cameraId)
+            && mCameraServiceProxyWrapper->isFrontCameraBlocked(clientUid)) {
+        ALOGE("Access Denial: front camera is blocked for pid=%d, uid=%d", clientPid, clientUid);
+        return STATUS_ERROR_FMT(ERROR_DISABLED,
+                "Caller \"%s\" (PID %d, UID %d) cannot open camera \"%s\" when front camera "
+                "is blocked", clientName.c_str(), clientPid, clientUid, cameraId.c_str());
     }
 
     return Status::ok();

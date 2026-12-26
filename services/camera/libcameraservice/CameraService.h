@@ -1014,6 +1014,9 @@ private:
             const std::string& cameraId, const AttributionSourceState& clientAttribution,
             bool sharedMode) const;
 
+    // Returns false for external cameras and for cameras of virtual devices
+    bool isBuiltInFrontCamera(const std::string& cameraId) const;
+
     void logConnectionAttempt(int clientPid, const std::string& clientPackageName,
         const std::string& cameraId, apiLevel effectiveApiLevel) const;
 

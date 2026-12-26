@@ -154,6 +154,9 @@ public:
     // Detect if the camera is disabled by device policy.
     bool isCameraDisabled(int userId);
 
+    // Detect if the user has blocked the front camera for the given app UID.
+    bool isFrontCameraBlocked(int uid);
+
     // Returns the logId currently associated with the given cameraId. See 'mLogId' in
     // frameworks/av/camera/include/camera/CameraSessionStats.h for more details about this
     // identifier. Returns a non-0 value on success.
